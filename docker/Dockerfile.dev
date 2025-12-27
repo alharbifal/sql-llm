@@ -1,0 +1,26 @@
+FROM python:3.12.3
+
+WORKDIR /app
+
+# ==== Install MS SQL ODBC Driver 18 (Debian 12) ====
+RUN apt-get update && \
+    apt-get install -y curl gnupg ca-certificates && \
+    mkdir -p /etc/apt/keyrings && \
+    curl https://packages.microsoft.com/keys/microsoft.asc \
+        | gpg --dearmor \
+        | tee /etc/apt/keyrings/microsoft-archive-keyring.gpg > /dev/null && \
+    echo "deb [arch=amd64,arm64,armhf signed-by=/etc/apt/keyrings/microsoft-archive-keyring.gpg] https://packages.microsoft.com/debian/12/prod bookworm main" \
+        > /etc/apt/sources.list.d/mssql-release.list && \
+    apt-get update && \
+    ACCEPT_EULA=Y apt-get install -y msodbcsql18 unixodbc-dev && \
+    rm -rf /var/lib/apt/lists/*
+
+COPY .dockerignore .dockerignore
+
+COPY requirements.txt ./
+RUN pip install --upgrade pip && pip install --no-cache-dir -r requirements.txt 
+
+COPY app ./app
+
+EXPOSE 7002
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "7002", "--reload"]

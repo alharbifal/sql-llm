@@ -1,0 +1,26 @@
+version: "3.9"
+
+services:
+  sql-llm-dev:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.dev
+    container_name: sql-llm-dev
+    volumes:
+      - ../:/app
+    env_file:
+      - ../.env
+    ports:
+      - "7002:7002"  
+    restart: unless-stopped
+
+  sql-llm-prod:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.prod
+    container_name: sql-llm-prod
+    env_file:
+      - ../.env
+    ports:
+      - "8002:8002"  
+    restart: unless-stopped
